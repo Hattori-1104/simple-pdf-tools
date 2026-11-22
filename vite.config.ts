@@ -42,4 +42,7 @@ export default defineConfig({
 		],
 	},
 	plugins: lazyPlugins(() => [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()]),
+	server: {
+		host: true,
+	},
 })
