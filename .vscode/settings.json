@@ -10,5 +10,8 @@
 	"editor.codeActionsOnSave": {
 		"source.fixAll.oxc": "explicit"
 	},
-	"cSpell.words": ["cdylib"]
+	"cSpell.words": ["cdylib"],
+	"[rust]": {
+		"editor.defaultFormatter": "rust-lang.rust-analyzer"
+	}
 }
