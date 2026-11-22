@@ -29,10 +29,10 @@ fn is_webp(input: &[u8]) -> bool {
 
 #[wasm_bindgen]
 pub enum ImageType {
-    PNG = 0,
-    JPEG = 1,
-    WEBP = 2,
-    Unknown = 255,
+    PNG = "PNG",
+    JPEG = "JPEG",
+    WEBP = "WEBP",
+    Unknown = "Unknown",
 }
 
 // PNG JPEG WebP HEIF HEIF
