@@ -1,9 +1,9 @@
+import { useSortable } from "@dnd-kit/react/sortable"
 import { useState } from "react"
 
 import { checkFileImageType, convertHEICtoJPG, type ValidatedFile } from "#lib/image/index.ts"
+import { cn } from "#lib/utils/cn.ts"
 import { generateId } from "#lib/utils/id.ts"
-
-import { DraggableImage } from "./DraggableImage"
 
 /** `input`要素から受け取った`File[]`の内容を検証し、Rust上で処理できるフォーマットに変換、必要な情報を付加 */
 async function validateFiles(files: File[]): Promise<ValidatedFile[]> {
@@ -47,9 +47,34 @@ export default function App() {
 				onChange={(e) => handleUpload(Array.from(e.target.files || []))}
 			/>
 			<div className="grid grid-cols-2 gap-2 p-2">
-				{validatedFiles.map((file) => (
-					<DraggableImage file={file} key={file.id} />
+				{validatedFiles.map((file, index) => (
+					<DraggableImage file={file} index={index} key={file.id} />
 				))}
+			</div>
+		</div>
+	)
+}
+
+function DraggableImage({ file, index }: { file: ValidatedFile; index: number }) {
+	const { ref, isDragging } = useSortable({ id: file.id, index })
+	return (
+		<div ref={ref}>
+			<div
+				className={cn(
+					"flex flex-col rounded-2xl overflow-hidden shadow-xl transition-[opacity,scale]",
+					isDragging ? "opacity-75 scale-105" : "active:scale-95",
+				)}
+			>
+				<div className="relative aspect-square bg-white">
+					<img
+						className="absolute h-full w-full object-cover"
+						src={file.objectURL}
+						alt={file.file.name}
+					/>
+					<div className="absolute top-0 left-0 flex size-8 items-center justify-center rounded-br-2xl bg-black/50 text-white">
+						{index}
+					</div>
+				</div>
 			</div>
 		</div>
 	)
