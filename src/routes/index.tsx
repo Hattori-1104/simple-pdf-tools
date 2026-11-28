@@ -3,7 +3,12 @@ import { DragDropProvider } from "@dnd-kit/react"
 import { useSortable } from "@dnd-kit/react/sortable"
 import { useState } from "react"
 
-import { checkFileImageType, convertHEICtoJPG, type ValidatedFile } from "#lib/image/index.ts"
+import {
+	checkFileImageType,
+	convertHEICtoJPG,
+	createThumbnail,
+	type ValidatedFile,
+} from "#lib/image/index.ts"
 import { cn } from "#lib/utils/cn.ts"
 import { generateId } from "#lib/utils/id.ts"
 
@@ -20,10 +25,13 @@ async function validateFiles(files: File[]): Promise<ValidatedFile[]> {
 				type = "JPEG"
 			}
 
+			const thumbnail = await createThumbnail(file)
+
 			return {
 				id: generateId(),
 				file,
 				objectURL: URL.createObjectURL(file),
+				thumbnailObjectURL: URL.createObjectURL(thumbnail),
 				type,
 			}
 		}),
@@ -100,7 +108,7 @@ function DraggableImage({ file, index }: { file: ValidatedFile; index: number })
 				<div className="relative aspect-square bg-white">
 					<img
 						className="absolute h-full w-full object-cover"
-						src={file.objectURL}
+						src={file.thumbnailObjectURL}
 						alt={file.file.name}
 					/>
 					<div className="absolute top-0 left-0 flex size-8 items-center justify-center rounded-br-2xl bg-black/50 text-white">

@@ -7,6 +7,7 @@ export type ValidatedFile = {
 	readonly id: string
 	readonly file: File
 	readonly objectURL: string
+	readonly thumbnailObjectURL: string
 	readonly type: ValidatedImageType
 }
 
@@ -40,4 +41,28 @@ export async function convertHEICtoJPG(file: File, quality = 95): Promise<File> 
 		type: "image/jpeg",
 		lastModified: file.lastModified,
 	})
+}
+
+export async function createThumbnail(file: Blob, maxSize = 400): Promise<Blob> {
+	const bitmap = await createImageBitmap(file)
+
+	try {
+		const scale = Math.min(maxSize / bitmap.width, maxSize / bitmap.height, 1)
+
+		const width = Math.max(1, Math.round(bitmap.width * scale))
+		const height = Math.max(1, Math.round(bitmap.height * scale))
+
+		const canvas = new OffscreenCanvas(width, height)
+		const ctx = canvas.getContext("2d")!
+
+		ctx.imageSmoothingQuality = "high"
+		ctx.drawImage(bitmap, 0, 0, width, height)
+
+		return await canvas.convertToBlob({
+			type: "image/webp",
+			quality: 0.8,
+		})
+	} finally {
+		bitmap.close()
+	}
 }
