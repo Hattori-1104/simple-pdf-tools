@@ -3,15 +3,12 @@ import { useState } from "react"
 import { checkFileImageType, convertHEICtoJPG, type ValidatedFile } from "#lib/image/index.ts"
 import { generateId } from "#lib/utils/id.ts"
 
-export default function App() {
-	const [validatedFiles, setValidatedFiles] = useState<ValidatedFile[]>([])
-
-	const handleUpload = async (files: File[]) => {
-		console.log(files)
-		const tempValidatedFiles: ValidatedFile[] = []
-		for (let file of files) {
+/** `input`要素から受け取った`File[]`の内容を検証し、Rust上で処理できるフォーマットに変換、必要な情報を付加 */
+async function validateFiles(files: File[]): Promise<ValidatedFile[]> {
+	const validatedFiles = await Promise.all(
+		files.map(async (file): Promise<ValidatedFile | null> => {
 			const { value: _type, success } = await checkFileImageType(file)
-			if (!success) return
+			if (!success) return null
 			let type = _type
 
 			if (type === "HEIC") {
@@ -19,17 +16,23 @@ export default function App() {
 				type = "JPEG"
 			}
 
-			const validated: ValidatedFile = {
+			return {
 				id: generateId(),
 				file,
-				type,
 				objectURL: URL.createObjectURL(file),
+				type,
 			}
+		}),
+	).then((values) => values.filter((value) => value != null))
 
-			tempValidatedFiles.push(validated)
-		}
-		console.log(validatedFiles)
-		setValidatedFiles(tempValidatedFiles)
+	return validatedFiles
+}
+
+export default function App() {
+	const [validatedFiles, setValidatedFiles] = useState<ValidatedFile[]>([])
+
+	const handleUpload = async (files: File[]) => {
+		setValidatedFiles(await validateFiles(files))
 	}
 
 	return (

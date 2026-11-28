@@ -7,8 +7,10 @@ export type ValidatedFile = {
 	readonly id: string
 	readonly file: File
 	readonly objectURL: string
-	readonly type: wasm.ImageType
+	readonly type: ValidatedImageType
 }
+
+export type ValidatedImageType = Exclude<wasm.ImageType, "HEIC">
 
 /** `input`タグから直接受け取った`File`オブジェクトが有効な画像形式であるかを検証する */
 export async function checkFileImageType(
