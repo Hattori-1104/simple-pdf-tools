@@ -1,8 +1,9 @@
 import { useState } from "react"
 
-import { count_words, get_image_type, reverse_text } from "../wasm-pkg/wasm"
+import { checkFileImageType } from "#lib/image/index.ts"
+import { count_words, reverse_text } from "#wasm"
 
-export default function HomePage() {
+export default function App() {
 	const [reversed, setReversed] = useState("")
 	const [count, setCount] = useState(0)
 	const handleChange = (value: string) => {
@@ -10,20 +11,15 @@ export default function HomePage() {
 		setCount(count_words(value))
 	}
 
-	const handleUpload = (files: File[]) => {
+	const handleUpload = async (files: File[]) => {
 		console.log(files)
 		setFiles(files)
-		files.map((file) => {
-			file
-				.arrayBuffer()
-				.then((buf) => get_image_type(new Uint8Array(buf)))
-				.then((t) => console.log(t))
-				.catch(console.error)
-		})
+		for (const file of files) {
+			console.log(JSON.stringify(await checkFileImageType(file)))
+		}
 	}
 
 	const [files, setFiles] = useState<File[]>([])
-
 	return (
 		<div>
 			<input className="border" type="text" onChange={(e) => handleChange(e.target.value)} />
@@ -38,7 +34,10 @@ export default function HomePage() {
 			/>
 			<div>
 				{files.map((file) => (
-					<div key={file.name}>{file.name}</div>
+					<div key={file.name}>
+						<div>{file.name}</div>
+						<div>{}</div>
+					</div>
 				))}
 			</div>
 		</div>

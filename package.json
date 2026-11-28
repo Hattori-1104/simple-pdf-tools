@@ -3,6 +3,11 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*",
+		"#routes/*": "./src/routes/*",
+		"#wasm": "./src/wasm-pkg/wasm.js"
+	},
 	"scripts": {
 		"dev": "vp dev",
 		"build": "tsc -b && vp build",
@@ -25,7 +30,7 @@
 		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^6.1.2",
 		"babel-plugin-react-compiler": "^1.0.0",
-		"typescript": "~7.0.2",
+		"typescript": "^7.0.2",
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
 		"vite-plus": "1.7.0"
 	},

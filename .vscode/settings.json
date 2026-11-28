@@ -23,5 +23,7 @@
 			"source.sortImports": "explicit"
 		}
 	},
-	"rust-analyzer.cargo.target": "wasm32-unknown-unknown"
+	"rust-analyzer.cargo.target": "wasm32-unknown-unknown",
+	"js/ts.experimental.useTsgo": true,
+	"js/ts.tsdk.path": "node_modules/typescript"
 }

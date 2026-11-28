@@ -57,14 +57,14 @@ pub enum ImageType {
 
 // PNG JPEG WebP HEIF HEIC
 #[wasm_bindgen]
-pub fn get_image_type(input: &[u8]) -> ImageType {
-    if is_png(input) {
+pub fn get_image_type(image_header: &[u8]) -> ImageType {
+    if is_png(image_header) {
         ImageType::PNG
-    } else if is_jpeg(input) {
+    } else if is_jpeg(image_header) {
         ImageType::JPEG
-    } else if is_webp(input) {
+    } else if is_webp(image_header) {
         ImageType::WEBP
-    } else if is_heic(input) {
+    } else if is_heic(image_header) {
         ImageType::HEIC
     } else {
         ImageType::Unknown
