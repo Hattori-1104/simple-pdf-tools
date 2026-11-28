@@ -1,9 +1,6 @@
 use wasm_bindgen::prelude::*;
 
-#[wasm_bindgen]
-pub fn count_words(input: &str) -> usize {
-    input.split_whitespace().count()
-}
+mod convert;
 
 #[wasm_bindgen]
 pub fn reverse_text(input: &str) -> String {

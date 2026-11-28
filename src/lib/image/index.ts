@@ -2,6 +2,15 @@ import { InvalidImageTypeError } from "#lib/errors.ts"
 import { fail, success, type Result } from "#lib/utils/result.ts"
 import * as wasm from "#wasm"
 
+/** {@linkcode checkFileImageType}で検証済みのFileを保持する */
+export type ValidatedFile = {
+	readonly id: string
+	readonly file: File
+	readonly objectURL: string
+	readonly type: wasm.ImageType
+}
+
+/** `input`タグから直接受け取った`File`オブジェクトが有効な画像形式であるかを検証する */
 export async function checkFileImageType(
 	file: File,
 ): Promise<Result<wasm.ImageType, InvalidImageTypeError>> {
@@ -12,4 +21,21 @@ export async function checkFileImageType(
 	if (type === "Unknown") return fail(InvalidImageTypeError)
 
 	return success(type)
+}
+
+/** `File`オブジェクトのまま、HEICをJPEGに変換する */
+export async function convertHEICtoJPG(file: File, quality = 95): Promise<File> {
+	const bytes = new Uint8Array(await file.arrayBuffer())
+
+	const jpeg = wasm.convert_heic_to_jpeg(bytes, quality)
+
+	const data =
+		jpeg.buffer instanceof ArrayBuffer
+			? new Uint8Array(jpeg.buffer, jpeg.byteOffset, jpeg.byteLength)
+			: new Uint8Array(jpeg)
+
+	return new File([data], file.name, {
+		type: "image/jpeg",
+		lastModified: file.lastModified,
+	})
 }

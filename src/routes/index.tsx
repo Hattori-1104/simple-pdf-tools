@@ -1,30 +1,39 @@
 import { useState } from "react"
 
-import { checkFileImageType } from "#lib/image/index.ts"
-import { count_words, reverse_text } from "#wasm"
+import { checkFileImageType, convertHEICtoJPG, type ValidatedFile } from "#lib/image/index.ts"
+import { generateId } from "#lib/utils/id.ts"
 
 export default function App() {
-	const [reversed, setReversed] = useState("")
-	const [count, setCount] = useState(0)
-	const handleChange = (value: string) => {
-		setReversed(reverse_text(value))
-		setCount(count_words(value))
-	}
+	const [validatedFiles, setValidatedFiles] = useState<ValidatedFile[]>([])
 
 	const handleUpload = async (files: File[]) => {
 		console.log(files)
-		setFiles(files)
-		for (const file of files) {
-			console.log(JSON.stringify(await checkFileImageType(file)))
+		const tempValidatedFiles: ValidatedFile[] = []
+		for (let file of files) {
+			const { value: _type, success } = await checkFileImageType(file)
+			if (!success) return
+			let type = _type
+
+			if (type === "HEIC") {
+				file = await convertHEICtoJPG(file)
+				type = "JPEG"
+			}
+
+			const validated: ValidatedFile = {
+				id: generateId(),
+				file,
+				type,
+				objectURL: URL.createObjectURL(file),
+			}
+
+			tempValidatedFiles.push(validated)
 		}
+		console.log(validatedFiles)
+		setValidatedFiles(tempValidatedFiles)
 	}
 
-	const [files, setFiles] = useState<File[]>([])
 	return (
 		<div>
-			<input className="border" type="text" onChange={(e) => handleChange(e.target.value)} />
-			<div>Reversed: {reversed}</div>
-			<div>Count: {count}</div>
 			<input
 				className="border"
 				type="file"
@@ -32,11 +41,11 @@ export default function App() {
 				multiple
 				onChange={(e) => handleUpload(Array.from(e.target.files || []))}
 			/>
-			<div>
-				{files.map((file) => (
-					<div key={file.name}>
-						<div>{file.name}</div>
-						<div>{}</div>
+			<div className="grid grid-cols-2">
+				{validatedFiles.map((file) => (
+					<div key={file.id}>
+						<div>{file.type}</div>
+						<img src={file.objectURL} alt={file.file.name} />
 					</div>
 				))}
 			</div>
