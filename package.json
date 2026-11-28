@@ -16,6 +16,7 @@
 		"prepare": "vp config"
 	},
 	"dependencies": {
+		"@dnd-kit/helpers": "^0.5.3",
 		"@dnd-kit/react": "^0.5.3",
 		"@tailwindcss/vite": "^4.3.5",
 		"clsx": "^2.1.1",

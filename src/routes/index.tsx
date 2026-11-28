@@ -1,3 +1,5 @@
+import { move } from "@dnd-kit/helpers"
+import { DragDropProvider } from "@dnd-kit/react"
 import { useSortable } from "@dnd-kit/react/sortable"
 import { useState } from "react"
 
@@ -46,11 +48,17 @@ export default function App() {
 				multiple
 				onChange={(e) => handleUpload(Array.from(e.target.files || []))}
 			/>
-			<div className="grid grid-cols-2 gap-2 p-2">
-				{validatedFiles.map((file, index) => (
-					<DraggableImage file={file} index={index} key={file.id} />
-				))}
-			</div>
+			<DragDropProvider
+				onDragEnd={(event) => {
+					setValidatedFiles((prev) => move(prev, event))
+				}}
+			>
+				<div className="grid grid-cols-2 gap-2 p-2">
+					{validatedFiles.map((file, index) => (
+						<DraggableImage file={file} index={index} key={file.id} />
+					))}
+				</div>
+			</DragDropProvider>
 		</div>
 	)
 }
