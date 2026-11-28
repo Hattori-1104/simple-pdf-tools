@@ -66,29 +66,31 @@ export default function App() {
 	}
 
 	return (
-		<div className="flex h-dvh flex-col gap-4 p-4">
-			<div className="flex shrink-0 gap-4">
-				<input
-					className="h-16 grow rounded-full bg-neutral-100"
-					type="file"
-					accept="image/*"
-					multiple
-					onChange={(e) => handleUploadAdditional(Array.from(e.target.files || []))}
-				/>
-				<button className="size-16 rounded-full bg-red-100"></button>
-			</div>
+		<div className="flex h-dvh flex-col gap-4">
 			<div className="grow overflow-y-auto">
-				<DragDropProvider
-					onDragEnd={(event) => {
-						setValidatedFiles((prev) => move(prev, event))
-					}}
-				>
-					<div className="grid grid-cols-2 gap-2">
-						{validatedFiles.map((file, index) => (
-							<DraggableImage file={file} index={index} key={file.id} />
-						))}
-					</div>
-				</DragDropProvider>
+				<div className="sticky top-0 z-10 flex shrink-0 gap-4 bg-transparent p-6">
+					<input
+						className="h-16 min-w-0 grow rounded-full bg-neutral-100 shadow-sm"
+						type="file"
+						accept="image/*"
+						multiple
+						onChange={(e) => handleUploadAdditional(Array.from(e.target.files || []))}
+					/>
+					<button className="size-16 shrink-0 rounded-full bg-red-100 shadow-sm"></button>
+				</div>
+				<div className="grow px-2">
+					<DragDropProvider
+						onDragEnd={(event) => {
+							setValidatedFiles((prev) => move(prev, event))
+						}}
+					>
+						<div className="grid grid-cols-2 gap-2">
+							{validatedFiles.map((file, index) => (
+								<DraggableImage file={file} index={index} key={file.id} />
+							))}
+						</div>
+					</DragDropProvider>
+				</div>
 			</div>
 			<div className="h-16 shrink-0">navbar</div>
 		</div>
