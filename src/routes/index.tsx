@@ -1,7 +1,8 @@
+import { Button, Input } from "@base-ui/react"
 import { move } from "@dnd-kit/helpers"
 import { DragDropProvider } from "@dnd-kit/react"
 import { useSortable } from "@dnd-kit/react/sortable"
-import { EllipsisIcon, MenuIcon, PlusIcon } from "lucide-react"
+import { EllipsisIcon, MenuIcon, PlusIcon, RotateCcwClockIcon } from "lucide-react"
 import { useId, useState, type Dispatch, type SetStateAction } from "react"
 
 import {
@@ -88,49 +89,78 @@ function SortPage({
 	handleUpload: (files: File[]) => void
 }) {
 	const additionalUploadInputId = useId()
+	const [isTextFocused, setIsTextFocused] = useState(false)
+	// const [text, setText] = useState("")
+	// const [doesUseText, setDoesUseText] = useState(true)
+	const textInputId = useId()
 
 	return (
 		<div className="flex h-dvh flex-col">
 			<div className="grow overflow-y-auto">
 				<div className="sticky top-0 z-10 flex shrink-0 items-center gap-2 p-4">
-					<div className="flex size-12 items-center justify-center rounded-full border border-neutral-200 bg-white/65 shadow backdrop-blur">
+					<Button className="flex size-12 items-center justify-center rounded-full border border-neutral-200 bg-white/65 shadow backdrop-blur">
 						<MenuIcon className="size-4" />
-					</div>
+					</Button>
 					<div className="flex h-12 items-center rounded-full border border-neutral-200 bg-white/65 px-4 shadow backdrop-blur">
 						<div>{files.length}枚の画像</div>
 					</div>
 					<div className="grow" />
-					<div className="flex size-12 items-center justify-center rounded-full border border-neutral-200 bg-white/65 shadow backdrop-blur">
+					<Button className="flex size-12 items-center justify-center rounded-full border border-neutral-200 bg-white/65 shadow backdrop-blur">
 						<EllipsisIcon className="size-4" />
+					</Button>
+				</div>
+				<div className="mb-4 px-2">
+					<div className="flex flex-col gap-1 rounded-3xl bg-neutral-100 p-2">
+						<label className="px-2 text-sm" htmlFor={textInputId}>
+							1ページ目に挿入するテキスト
+						</label>
+						<div className="flex flex-col gap-2">
+							<Input
+								type="text"
+								className="h-10 overflow-hidden rounded-full border border-neutral-200 px-2 text-sm"
+								onFocus={() => setIsTextFocused(true)}
+								onBlur={() => setIsTextFocused(false)}
+								id={textInputId}
+								placeholder="挿入しない"
+							/>
+							{isTextFocused && (
+								<div className="flex flex-col px-2">
+									<div className="flex h-8 items-center gap-2">
+										<RotateCcwClockIcon className="size-4" />
+										<div className="text-sm">aaa</div>
+									</div>
+								</div>
+							)}
+						</div>
 					</div>
 				</div>
 				<div className="grow px-2 pb-2">
-					<DragDropProvider
-						onDragEnd={(event) => {
-							setFiles((prev) => move(prev, event))
-						}}
-					>
-						<div className="grid grid-cols-2 gap-x-2 gap-y-4">
+					<div className="grid grid-cols-2 gap-x-2 gap-y-4">
+						<DragDropProvider
+							onDragEnd={(event) => {
+								setFiles((prev) => move(prev, event))
+							}}
+						>
 							{files.map((file, index) => (
 								<DraggableImage file={file} index={index} key={file.id} />
 							))}
-							<label
-								className="relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-neutral-300 text-neutral-500 transition-[scale] active:scale-95"
-								htmlFor={additionalUploadInputId}
-							>
-								<PlusIcon />
-								<div className="relative top-2 h-0">画像を追加</div>
-								<input
-									className="hidden"
-									type="file"
-									accept="image/*"
-									multiple
-									id={additionalUploadInputId}
-									onChange={(e) => handleUpload(Array.from(e.target.files || []))}
-								/>
-							</label>
-						</div>
-					</DragDropProvider>
+						</DragDropProvider>
+						<label
+							className="relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-neutral-300 text-neutral-500 transition-[scale] active:scale-95"
+							htmlFor={additionalUploadInputId}
+						>
+							<PlusIcon />
+							<div className="relative top-2 h-0">画像を追加</div>
+							<input
+								className="hidden"
+								type="file"
+								accept="image/*"
+								multiple
+								id={additionalUploadInputId}
+								onChange={(e) => handleUpload(Array.from(e.target.files || []))}
+							/>
+						</label>
+					</div>
 				</div>
 			</div>
 			<div className="h-16 shrink-0 shadow-2xl">navbar</div>
@@ -147,14 +177,15 @@ function DraggableImage({ file, index }: { file: ValidatedFile; index: number })
 					"flex flex-col rounded-2xl overflow-hidden shadow-md transition-[opacity,scale]",
 					isDragging ? "opacity-75 scale-105 shadow-xl" : "active:scale-95",
 				)}
+				onClick={() => console.log("画像全体")}
 			>
 				<div className="relative aspect-square bg-white">
 					<img
-						className="absolute h-full w-full object-cover"
+						className="absolute z-0 h-full w-full object-cover"
 						src={file.thumbnailObjectURL}
 						alt={file.file.name}
 					/>
-					<div className="absolute top-0 left-0 flex size-8 items-center justify-center rounded-br-2xl bg-white/50 backdrop-blur-xs">
+					<div className="absolute right-0 bottom-0 z-10 flex size-8 items-center justify-center rounded-tl-2xl bg-white/65 backdrop-blur-xs">
 						{index}
 					</div>
 				</div>
