@@ -3,7 +3,7 @@ import { move } from "@dnd-kit/helpers"
 import { DragDropProvider } from "@dnd-kit/react"
 import { useSortable } from "@dnd-kit/react/sortable"
 import { EllipsisIcon, MenuIcon, PlusIcon, RotateCcwClockIcon } from "lucide-react"
-import { useId, useState, type Dispatch, type SetStateAction } from "react"
+import { useId, useRef, useState, type Dispatch, type SetStateAction } from "react"
 
 import {
 	checkFileImageType,
@@ -13,6 +13,8 @@ import {
 } from "#lib/image/index.ts"
 import { cn } from "#lib/utils/cn.ts"
 import { generateId } from "#lib/utils/id.ts"
+
+import { useTextPersistence } from "../hooks/useTextPersistence"
 
 /** `input`要素から受け取った`File[]`の内容を検証し、Rust上で処理できるフォーマットに変換、必要な情報を付加 */
 async function validateFiles(files: File[]): Promise<ValidatedFile[]> {
@@ -90,9 +92,10 @@ function SortPage({
 }) {
 	const additionalUploadInputId = useId()
 	const [isTextFocused, setIsTextFocused] = useState(false)
-	// const [text, setText] = useState("")
-	// const [doesUseText, setDoesUseText] = useState(true)
+	const { isLastUsed, texts } = useTextPersistence()
+	const [text, setText] = useState(isLastUsed ? texts[0] : "")
 	const textInputId = useId()
+	const textInputRef = useRef<HTMLInputElement>(null)
 
 	return (
 		<div className="flex h-dvh flex-col">
@@ -120,15 +123,29 @@ function SortPage({
 								className="h-10 overflow-hidden rounded-full border border-neutral-200 px-2 text-sm"
 								onFocus={() => setIsTextFocused(true)}
 								onBlur={() => setIsTextFocused(false)}
+								value={text}
+								onChange={(e) => setText(e.target.value)}
 								id={textInputId}
 								placeholder="挿入しない"
+								ref={textInputRef}
 							/>
-							{isTextFocused && (
+							{isTextFocused && texts.length > 0 && (
 								<div className="flex flex-col px-2">
-									<div className="flex h-8 items-center gap-2">
-										<RotateCcwClockIcon className="size-4" />
-										<div className="text-sm">aaa</div>
-									</div>
+									{texts.map((t) => (
+										<Button
+											key={t}
+											className="flex h-8 items-center gap-2"
+											onClick={() => {
+												setText(t)
+												setIsTextFocused(false)
+												textInputRef.current?.blur()
+											}}
+											onMouseDown={(e) => e.preventDefault()}
+										>
+											<RotateCcwClockIcon className="size-4" />
+											<div className="text-sm">{t}</div>
+										</Button>
+									))}
 								</div>
 							)}
 						</div>
