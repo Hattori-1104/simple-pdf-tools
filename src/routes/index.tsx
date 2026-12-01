@@ -12,10 +12,10 @@ import {
 	type ValidatedFile,
 } from "#lib/image/index.ts"
 import { cn } from "#lib/utils/cn.ts"
+import { formatDate } from "#lib/utils/format-date.ts"
 import { generateId } from "#lib/utils/id.ts"
 
 import { useTextPersistence } from "../hooks/useTextPersistence"
-import { useViewportHeight } from "../hooks/useViewportHeight"
 
 /** `input`要素から受け取った`File[]`の内容を検証し、Rust上で処理できるフォーマットに変換、必要な情報を付加 */
 async function validateFiles(files: File[]): Promise<ValidatedFile[]> {
@@ -91,8 +91,7 @@ function SortPage({
 	setFiles: Dispatch<SetStateAction<ValidatedFile[]>>
 	handleUpload: (files: File[]) => void
 }) {
-	useViewportHeight()
-
+	const [now] = useState<Date | null>(() => new Date())
 	const additionalUploadInputId = useId()
 	const [isTextFocused, setIsTextFocused] = useState(false)
 	const { isLastUsed, texts } = useTextPersistence()
@@ -100,7 +99,10 @@ function SortPage({
 	const textInputId = useId()
 	const textInputRef = useRef<HTMLInputElement>(null)
 	const [filePrefix, setFilePrefix] = useState("")
-	const fileName = useMemo(() => `${filePrefix}aaa.pdf`, [filePrefix])
+	const fileName = useMemo(
+		() => `${filePrefix}${filePrefix && "_"}${now ? formatDate(now) : "xxxxxxxx"}.pdf`,
+		[filePrefix, now],
+	)
 
 	return (
 		<div className="flex h-(--viewport-height,100dvh) flex-col">
@@ -126,8 +128,12 @@ function SortPage({
 							<Input
 								type="text"
 								className="h-10 overflow-hidden rounded-full border border-neutral-200 px-2 text-sm"
-								onFocus={() => setIsTextFocused(true)}
-								onBlur={() => setIsTextFocused(false)}
+								onFocus={() => {
+									setIsTextFocused(true)
+								}}
+								onBlur={() => {
+									setIsTextFocused(false)
+								}}
 								value={text}
 								onChange={(e) => setText(e.target.value)}
 								id={textInputId}
