@@ -3,7 +3,7 @@ import { move } from "@dnd-kit/helpers"
 import { DragDropProvider } from "@dnd-kit/react"
 import { useSortable } from "@dnd-kit/react/sortable"
 import { EllipsisIcon, MenuIcon, PlusIcon, RotateCcwClockIcon } from "lucide-react"
-import { useId, useRef, useState, type Dispatch, type SetStateAction } from "react"
+import { useId, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react"
 
 import {
 	checkFileImageType,
@@ -15,6 +15,7 @@ import { cn } from "#lib/utils/cn.ts"
 import { generateId } from "#lib/utils/id.ts"
 
 import { useTextPersistence } from "../hooks/useTextPersistence"
+import { useViewportHeight } from "../hooks/useViewportHeight"
 
 /** `input`要素から受け取った`File[]`の内容を検証し、Rust上で処理できるフォーマットに変換、必要な情報を付加 */
 async function validateFiles(files: File[]): Promise<ValidatedFile[]> {
@@ -90,16 +91,20 @@ function SortPage({
 	setFiles: Dispatch<SetStateAction<ValidatedFile[]>>
 	handleUpload: (files: File[]) => void
 }) {
+	useViewportHeight()
+
 	const additionalUploadInputId = useId()
 	const [isTextFocused, setIsTextFocused] = useState(false)
 	const { isLastUsed, texts } = useTextPersistence()
 	const [text, setText] = useState(isLastUsed ? texts[0] : "")
 	const textInputId = useId()
 	const textInputRef = useRef<HTMLInputElement>(null)
+	const [filePrefix, setFilePrefix] = useState("")
+	const fileName = useMemo(() => `${filePrefix}aaa.pdf`, [filePrefix])
 
 	return (
-		<div className="flex h-dvh flex-col">
-			<div className="grow overflow-y-auto">
+		<div className="flex h-(--viewport-height,100dvh) flex-col">
+			<div className="flex-1 overflow-y-auto">
 				<div className="sticky top-0 z-10 flex shrink-0 items-center gap-2 p-4">
 					<Button className="flex size-12 items-center justify-center rounded-full border border-neutral-200 bg-white/65 shadow backdrop-blur">
 						<MenuIcon className="size-4" />
@@ -180,7 +185,26 @@ function SortPage({
 					</div>
 				</div>
 			</div>
-			<div className="h-16 shrink-0 shadow-2xl">navbar</div>
+			<div className="flex shrink-0 flex-col gap-4 bg-white p-4 shadow-2xl">
+				<div className="flex flex-col gap-2">
+					<Input
+						className="h-10 overflow-hidden rounded-full border border-neutral-200 px-2 text-sm"
+						type="text"
+						value={filePrefix}
+						onChange={(e) => setFilePrefix(e.target.value)}
+						placeholder="ファイル名のプレフィックス（任意）"
+						enterKeyHint="done"
+						onKeyDown={(e) => {
+							if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+								e.preventDefault()
+								e.currentTarget.blur()
+							}
+						}}
+					/>
+					<div className="px-2 text-sm text-neutral-500">{fileName}</div>
+				</div>
+				<Button className="h-10 overflow-hidden rounded-full bg-black text-white">PDFを作成</Button>
+			</div>
 		</div>
 	)
 }
