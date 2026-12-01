@@ -2,7 +2,13 @@ import { Button, Input } from "@base-ui/react"
 import { move } from "@dnd-kit/helpers"
 import { DragDropProvider } from "@dnd-kit/react"
 import { useSortable } from "@dnd-kit/react/sortable"
-import { EllipsisIcon, MenuIcon, PlusIcon, RotateCcwClockIcon } from "lucide-react"
+import {
+	EllipsisIcon,
+	LoaderCircleIcon,
+	MenuIcon,
+	PlusIcon,
+	RotateCcwClockIcon,
+} from "lucide-react"
 import { useId, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react"
 
 import {
@@ -47,21 +53,33 @@ async function validateFiles(files: File[]): Promise<ValidatedFile[]> {
 
 export default function App() {
 	const [validatedFiles, setValidatedFiles] = useState<ValidatedFile[]>([])
+	const [loadingFileCount, setLoadingFileCount] = useState(0)
 
 	const handleUpload = async (files: File[]) => {
-		setValidatedFiles(await validateFiles(files))
+		setLoadingFileCount((prev) => prev + files.length)
+		try {
+			setValidatedFiles(await validateFiles(files))
+		} finally {
+			setLoadingFileCount((prev) => prev - files.length)
+		}
 	}
 
 	const handleUploadAdditional = async (files: File[]) => {
-		const additional = await validateFiles(files)
-		setValidatedFiles((prev) => [...prev, ...additional])
+		setLoadingFileCount((prev) => prev + files.length)
+		try {
+			const additional = await validateFiles(files)
+			setValidatedFiles((prev) => [...prev, ...additional])
+		} finally {
+			setLoadingFileCount((prev) => prev - files.length)
+		}
 	}
 
-	return validatedFiles.length > 0 ? (
+	return validatedFiles.length + loadingFileCount > 0 ? (
 		<SortPage
 			files={validatedFiles}
 			setFiles={setValidatedFiles}
 			handleUpload={handleUploadAdditional}
+			loadingFileCount={loadingFileCount}
 		/>
 	) : (
 		<BlankPage handleUpload={handleUpload} />
@@ -86,10 +104,12 @@ function SortPage({
 	files,
 	setFiles,
 	handleUpload,
+	loadingFileCount,
 }: {
 	files: ValidatedFile[]
 	setFiles: Dispatch<SetStateAction<ValidatedFile[]>>
 	handleUpload: (files: File[]) => void
+	loadingFileCount: number
 }) {
 	const [now] = useState<Date>(() => new Date())
 	const additionalUploadInputId = useId()
@@ -187,6 +207,9 @@ function SortPage({
 								<DraggableImage file={file} index={index} key={file.id} />
 							))}
 						</DragDropProvider>
+						{Array.from({ length: loadingFileCount }).map((_, i) => (
+							<SkeletonImage key={i} />
+						))}
 						<label
 							className="relative flex aspect-210/297 flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-neutral-300 text-neutral-500 transition-[scale] active:scale-95"
 							htmlFor={additionalUploadInputId}
@@ -263,6 +286,14 @@ function DraggableImage({ file, index }: { file: ValidatedFile; index: number })
 					</div>
 				</div>
 			</div>
+		</div>
+	)
+}
+
+function SkeletonImage() {
+	return (
+		<div className="flex aspect-210/297 items-center justify-center overflow-hidden rounded-2xl bg-neutral-100 shadow-sm">
+			<LoaderCircleIcon className="animate-spin text-neutral-500" />
 		</div>
 	)
 }
