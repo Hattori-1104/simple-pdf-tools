@@ -13,7 +13,8 @@
 		"build": "tsc -b && vp build",
 		"lint": "vp lint",
 		"preview": "vp preview",
-		"prepare": "vp config"
+		"prepare": "vp config",
+		"build:wasm": "vpx wasm-pack build ./wasm --target bundler --out-dir ../src/wasm-pkg"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
@@ -39,7 +40,8 @@
 		"babel-plugin-react-compiler": "^1.0.0",
 		"typescript": "^7.0.2",
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
-		"vite-plus": "1.7.0"
+		"vite-plus": "1.7.0",
+		"wasm-pack": "^0.15.1"
 	},
 	"overrides": {
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000"
