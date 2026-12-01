@@ -91,43 +91,49 @@ function SortPage({
 	setFiles: Dispatch<SetStateAction<ValidatedFile[]>>
 	handleUpload: (files: File[]) => void
 }) {
-	const [now] = useState<Date | null>(() => new Date())
+	const [now] = useState<Date>(() => new Date())
 	const additionalUploadInputId = useId()
 	const [isTextFocused, setIsTextFocused] = useState(false)
 	const { isLastUsed, texts } = useTextPersistence()
 	const [text, setText] = useState(isLastUsed ? texts[0] : "")
 	const textInputId = useId()
 	const textInputRef = useRef<HTMLInputElement>(null)
+	const fileNameInputId = useId()
+
 	const [filePrefix, setFilePrefix] = useState("")
-	const fileName = useMemo(
-		() => `${filePrefix}${filePrefix && "_"}${now ? formatDate(now) : "xxxxxxxx"}.pdf`,
-		[filePrefix, now],
-	)
+	const fileNameDatePart = useMemo(() => formatDate(now), [now])
+	// const fileName = useMemo(
+	// 	() => `${filePrefix}${filePrefix && "_"}${fileNameDatePart}.pdf`,
+	// 	[filePrefix, fileNameDatePart],
+	// )
 
 	return (
 		<div className="flex h-(--viewport-height,100dvh) flex-col">
-			<div className="flex-1 overflow-y-auto">
-				<div className="sticky top-0 z-10 flex shrink-0 items-center gap-2 p-4">
-					<Button className="flex size-12 items-center justify-center rounded-full border border-neutral-200 bg-white/65 shadow backdrop-blur">
+			<div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">
+				{/* 上部アクションボタン */}
+				<div className="sticky top-0 z-10 flex shrink-0 items-center gap-2">
+					<Button className="flex size-12 items-center justify-center rounded-full border border-neutral-200 bg-white shadow-sm">
 						<MenuIcon className="size-4" />
 					</Button>
-					<div className="flex h-12 items-center rounded-full border border-neutral-200 bg-white/65 px-4 shadow backdrop-blur">
+					<div className="flex h-12 items-center px-4">
 						<div>{files.length}枚の画像</div>
 					</div>
 					<div className="grow" />
-					<Button className="flex size-12 items-center justify-center rounded-full border border-neutral-200 bg-white/65 shadow backdrop-blur">
+					<Button className="flex size-12 items-center justify-center rounded-full border border-neutral-200 bg-white shadow-sm">
 						<EllipsisIcon className="size-4" />
 					</Button>
 				</div>
-				<div className="mb-4 px-2">
-					<div className="flex flex-col gap-1 rounded-3xl bg-neutral-100 p-2">
-						<label className="px-2 text-sm" htmlFor={textInputId}>
-							1ページ目に挿入するテキスト
+				{/* テキスト挿入 */}
+				<div>
+					<div className="flex flex-col gap-1">
+						<label className="flex justify-between px-3 text-sm" htmlFor={textInputId}>
+							<span>1ページ目のテキスト</span>
+							<span className="text-neutral-500">任意</span>
 						</label>
 						<div className="flex flex-col gap-2">
 							<Input
 								type="text"
-								className="h-10 overflow-hidden rounded-full border border-neutral-200 px-2 text-sm"
+								className="h-12 overflow-hidden rounded-2xl bg-neutral-100 px-3 text-sm"
 								onFocus={() => {
 									setIsTextFocused(true)
 								}}
@@ -137,8 +143,15 @@ function SortPage({
 								value={text}
 								onChange={(e) => setText(e.target.value)}
 								id={textInputId}
-								placeholder="挿入しない"
+								placeholder="テキストを入力"
 								ref={textInputRef}
+								enterKeyHint="done"
+								onKeyDown={(e) => {
+									if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+										e.preventDefault()
+										e.currentTarget.blur()
+									}
+								}}
 							/>
 							{isTextFocused && texts.length > 0 && (
 								<div className="flex flex-col px-2">
@@ -162,8 +175,9 @@ function SortPage({
 						</div>
 					</div>
 				</div>
-				<div className="grow px-2 pb-2">
-					<div className="grid grid-cols-2 gap-x-2 gap-y-4">
+				{/* 画像ソートエリア */}
+				<div className="grow">
+					<div className="grid grid-cols-3 gap-2">
 						<DragDropProvider
 							onDragEnd={(event) => {
 								setFiles((prev) => move(prev, event))
@@ -174,7 +188,7 @@ function SortPage({
 							))}
 						</DragDropProvider>
 						<label
-							className="relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-neutral-300 text-neutral-500 transition-[scale] active:scale-95"
+							className="relative flex aspect-210/297 flex-col items-center justify-center overflow-hidden rounded-2xl border border-dashed border-neutral-300 text-neutral-500 transition-[scale] active:scale-95"
 							htmlFor={additionalUploadInputId}
 						>
 							<PlusIcon />
@@ -191,25 +205,37 @@ function SortPage({
 					</div>
 				</div>
 			</div>
-			<div className="flex shrink-0 flex-col gap-4 bg-white p-4 shadow-2xl">
+			{/* 下部領域 */}
+			<div className="flex shrink-0 flex-col gap-4 border-t border-neutral-200 bg-white p-4 shadow-2xl">
 				<div className="flex flex-col gap-2">
-					<Input
-						className="h-10 overflow-hidden rounded-full border border-neutral-200 px-2 text-sm"
-						type="text"
-						value={filePrefix}
-						onChange={(e) => setFilePrefix(e.target.value)}
-						placeholder="ファイル名のプレフィックス（任意）"
-						enterKeyHint="done"
-						onKeyDown={(e) => {
-							if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-								e.preventDefault()
-								e.currentTarget.blur()
-							}
-						}}
-					/>
-					<div className="px-2 text-sm text-neutral-500">{fileName}</div>
+					<div className="relative w-full">
+						<label
+							className="absolute top-0 right-0 bottom-0 z-10 flex items-center px-4 text-sm text-neutral-500 select-none"
+							htmlFor={fileNameInputId}
+						>
+							{`${filePrefix && "_"}${fileNameDatePart}.pdf`}
+						</label>
+						<Input
+							className="h-12 w-full overflow-hidden rounded-2xl bg-neutral-100 px-3 text-sm"
+							type="text"
+							id={fileNameInputId}
+							value={filePrefix}
+							onChange={(e) => setFilePrefix(e.target.value)}
+							placeholder="名前を追加"
+							enterKeyHint="done"
+							onKeyDown={(e) => {
+								if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+									e.preventDefault()
+									e.currentTarget.blur()
+								}
+							}}
+						/>
+					</div>
 				</div>
-				<Button className="h-10 overflow-hidden rounded-full bg-black text-white">PDFを作成</Button>
+				<Button className="flex h-14 items-center justify-center gap-1 overflow-hidden rounded-full bg-black font-bold text-white">
+					{/* <FileTextIcon className="size-4" /> */}
+					PDFを作成
+				</Button>
 			</div>
 		</div>
 	)
@@ -221,19 +247,19 @@ function DraggableImage({ file, index }: { file: ValidatedFile; index: number })
 		<div ref={ref}>
 			<div
 				className={cn(
-					"flex flex-col rounded-2xl overflow-hidden shadow-md transition-[opacity,scale]",
-					isDragging ? "opacity-75 scale-105 shadow-xl" : "active:scale-95",
+					"flex flex-col rounded-2xl overflow-hidden shadow-sm transition-[opacity,scale] border border-neutral-200 bg-white",
+					isDragging ? "opacity-75 scale-105 shadow-md" : "active:scale-95",
 				)}
 				onClick={() => console.log("画像全体")}
 			>
-				<div className="relative aspect-square bg-white">
+				<div className="relative aspect-210/297">
 					<img
-						className="absolute z-0 h-full w-full object-cover"
+						className="absolute z-0 h-full w-full object-contain p-1"
 						src={file.thumbnailObjectURL}
 						alt={file.file.name}
 					/>
-					<div className="absolute right-0 bottom-0 z-10 flex size-8 items-center justify-center rounded-tl-2xl bg-white/65 backdrop-blur-xs">
-						{index}
+					<div className="absolute top-1 left-1 z-10 flex size-6 items-center justify-center rounded-xl bg-white/85 text-xs text-neutral-700 backdrop-blur-sm">
+						{index + 1}
 					</div>
 				</div>
 			</div>
